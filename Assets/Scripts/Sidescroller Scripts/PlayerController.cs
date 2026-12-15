@@ -12,6 +12,7 @@ public class PlayerController : MonoBehaviour
 
     [Header("References")]
     public Rigidbody2D body2D;
+    public BoxCollider2D collider;
 
     [Header("Horizontal")]
     public float maxSpeed = 5f;
@@ -52,6 +53,8 @@ public class PlayerController : MonoBehaviour
     private float tempDecel;
     //the rate of deceleration after a dash
     private float dashDecel;
+    private float slideDecel;
+    private Vector2 colliderSize;
 
     private FacingDirection facingDirection = FacingDirection.right;
 
@@ -65,6 +68,9 @@ public class PlayerController : MonoBehaviour
         deceleration = maxSpeed / decelerationTime;
         tempDecel = deceleration;
         dashDecel = maxSpeed / 0.25f;
+        slideDecel = maxSpeed / 0.75f;
+
+        colliderSize = collider.size;
 
         gravity = -2 * apexHeight / Mathf.Pow(apexTime, 2);
         jumpVelocity = 2 * apexHeight / apexTime;
@@ -112,6 +118,19 @@ public class PlayerController : MonoBehaviour
             isDashing = true;
             canDash = false;
         }
+
+        float prevDecel = deceleration;
+        if(keyboard.shiftKey.isPressed){
+            deceleration = slideDecel;
+            collider.size = new Vector2(colliderSize.y, colliderSize.x);
+            collider.offset = new Vector2(-0.05f, -0.35f);
+        }
+        else{
+            deceleration = prevDecel;
+            collider.size = colliderSize;
+            collider.offset = new Vector2(-0.05f, -0.15f);
+        }
+
         
         MovementUpdate(playerInput);
     }
