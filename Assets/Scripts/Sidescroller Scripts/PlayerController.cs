@@ -56,7 +56,8 @@ public class PlayerController : MonoBehaviour
     private float slideDecel;
     private Vector2 colliderSize;
     private bool onLeftWall, onRightWall, leftWallJump, rightWallJump = false;
-    private Vector2 leftWallVelocity, rightWallVelocity;
+    private Vector2 leftWallVelocity, rightWallVelocity; 
+
 
     private FacingDirection facingDirection = FacingDirection.right;
 
@@ -68,6 +69,8 @@ public class PlayerController : MonoBehaviour
 
         acceleration = maxSpeed / accelerationTime;
         deceleration = maxSpeed / decelerationTime;
+
+        //additional deceleration speeds to be switched between
         tempDecel = deceleration;
         dashDecel = maxSpeed / 0.25f;
         slideDecel = maxSpeed / 0.75f;
@@ -130,14 +133,22 @@ public class PlayerController : MonoBehaviour
             canDash = false;
         }
 
+        //hold whatever deceleration was before sliding
         float prevDecel = deceleration;
+        //I'm now realizing that this doesn't do anything ^^ since it gets reset every time
+        //if the slide button is actively being held
         if(keyboard.shiftKey.isPressed){
+            //change the deceleration to something slower
             deceleration = slideDecel;
+            //change the size of the collider to be shorter
             collider.size = new Vector2(colliderSize.y, colliderSize.x);
+            //make sure the collider is alligned with both the floor and the sprite
             collider.offset = new Vector2(-0.05f, -0.35f);
         }
         else{
+            //meant to revert deceleration when thebutton is released
             deceleration = prevDecel;
+            //resets the collider
             collider.size = colliderSize;
             collider.offset = new Vector2(-0.05f, -0.15f);
         }
@@ -163,12 +174,18 @@ public class PlayerController : MonoBehaviour
             //set the velocity to boost them whichever way they're facing
             velocity.x = dashSpeed * currentDirection;
         }
+        //if they are beside either wall and either wall jump is being triggered
         else if((onLeftWall||onRightWall)&&(leftWallJump||rightWallJump)){
+            //if they are jumping off the left wall
 			if (leftWallJump)
 			{
+                //instantly change the velocity to the jump vector
 				velocity = leftWallVelocity;
+                //decrease deceleration
 				deceleration = dashDecel;
+                //make sure the sprite faces the right way
                 facingDirection = FacingDirection.right;
+                //the jump has been triggered and doesn't need to be triggered again
 				leftWallJump = false;
 			}
 
@@ -222,14 +239,15 @@ public class PlayerController : MonoBehaviour
             groundCheckSize,
             0,
             groundCheckMask);
-            //if they are grounded, then they haven't double jumped and can therefore do it the next time they are in the air
+        //if they are grounded, then they haven't double jumped and can therefore do it the next time they are in the air
         if(isGrounded){
             hasDoubleJumped = false;
         }
     }
 
     public void CheckForWall(){
-        onLeftWall = Physics2D.BoxCast(transform.position, collider.size, 0f, Vector2.left, .2f, groundCheckMask);
+        onLeftWall = Physics2D.BoxCast(transform.position, /** this has been transform.localScale before -> */collider.size, 
+        0f, Vector2.left, .2f, groundCheckMask);
         onRightWall=Physics2D.BoxCast(transform.position, collider.size, 0f, Vector2.right, .2f, groundCheckMask);
 	}
 
