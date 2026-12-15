@@ -111,7 +111,7 @@ public class PlayerController : MonoBehaviour
         }
 
         //added a seperate if statement to check that the player is in the air, trying to jump, and has not yet double jumped
-        if (keyboard.spaceKey.wasPressedThisFrame && !hasDoubleJumped&&!isGrounded&&/**careful with this part*/(!onLeftWall&&!onRightWall)) //   <-------------  !!!!! REMINDER TO CHECK THIS !!!!!
+        if (keyboard.spaceKey.wasPressedThisFrame && !hasDoubleJumped&&!isGrounded&&(!onLeftWall&&!onRightWall))
         {
             isJumping = true;
             //Now they've successfully double jumped and can't do it again until they hit the ground
