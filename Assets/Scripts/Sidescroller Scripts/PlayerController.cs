@@ -17,6 +17,7 @@ public class PlayerController : MonoBehaviour
     public float maxSpeed = 5f;
     public float accelerationTime = 0.25f;
     public float decelerationTime = 0.15f;
+    public bool hasDoubleJumped;
 
     [Header("Vertical")]
     public float apexHeight = 3f;
@@ -80,6 +81,14 @@ public class PlayerController : MonoBehaviour
             isJumping = true;
         }
 
+        //added a seperate if statement to check that the player is in the air, trying to jump, and has not yet double jumped
+        if (keyboard.spaceKey.wasPressedThisFrame && !hasDoubleJumped&&!isGrounded)
+        {
+            isJumping = true;
+            //Now they've successfully double jumped and can't do it again until they hit the ground
+            hasDoubleJumped = true;
+        }
+
         MovementUpdate(playerInput);
     }
 
@@ -124,6 +133,10 @@ public class PlayerController : MonoBehaviour
             groundCheckSize,
             0,
             groundCheckMask);
+            //if they are grounded, then they haven't double jumped and can therefore do it the next time they are in the air
+        if(isGrounded){
+            hasDoubleJumped = false;
+        }
     }
 
     public bool IsWalking()
