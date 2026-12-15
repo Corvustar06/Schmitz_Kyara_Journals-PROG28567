@@ -80,7 +80,8 @@ public class PlayerController : MonoBehaviour
         gravity = -2 * apexHeight / Mathf.Pow(apexTime, 2);
         jumpVelocity = 2 * apexHeight / apexTime;
         terminalVelocity = gravity;
-
+        
+        //wallJump speeds
         leftWallVelocity = new Vector2(dashSpeed, 1.5f*jumpVelocity/2);
         rightWallVelocity = new Vector2(-dashSpeed, 1.5f*jumpVelocity / 2);
 
