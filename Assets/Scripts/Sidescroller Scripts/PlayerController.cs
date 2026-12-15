@@ -17,11 +17,13 @@ public class PlayerController : MonoBehaviour
     public float maxSpeed = 5f;
     public float accelerationTime = 0.25f;
     public float decelerationTime = 0.15f;
+    //how fast the boost is that the player receives upon dashing
     public float dashSpeed;
 
     [Header("Vertical")]
     public float apexHeight = 3f;
     public float apexTime = 0.5f;
+    //whether or not the player has already double jumped
 	public bool hasDoubleJumped;
 
 	[Header("Ground Checking")]
@@ -40,10 +42,15 @@ public class PlayerController : MonoBehaviour
 
     private bool isGrounded = false;
     private bool isJumping = false;
+    //whether or not the player is actively dashing
     private bool isDashing = false;
+    //whether or not the player is capable of triggering a dash
     private bool canDash = true;
+    //which way the player was facing the last time they pushed a button
     private float currentDirection;
+    //stores the original deceleration value 
     private float tempDecel;
+    //the rate of deceleration after a dash
     private float dashDecel;
 
     private FacingDirection facingDirection = FacingDirection.right;
@@ -99,7 +106,9 @@ public class PlayerController : MonoBehaviour
             hasDoubleJumped = true;
         }
 
+        //if the player hits the button to dash and is able to dash
         if(keyboard.ctrlKey.wasPressedThisFrame&&canDash){
+            //they are now dashing and can't do it again immediately
             isDashing = true;
             canDash = false;
         }
@@ -109,21 +118,29 @@ public class PlayerController : MonoBehaviour
 
     private void MovementUpdate(Vector2 playerInput)
     {
+        //move normally so long as they aren't dashing, and have slowed back to maxspeed
         if (playerInput.x != 0 && !isDashing && canDash)
         {
             velocity.x += acceleration * playerInput.x * Time.deltaTime;
             velocity.x = Mathf.Clamp(velocity.x, -maxSpeed, maxSpeed);
         }
+        //if they are dashing
         else if(isDashing){
+            //make deceleration slower
             deceleration = dashDecel;
+            //no longer dashing
             isDashing = false;
+            //set the velocity to boost them whichever way they're facing
             velocity.x = dashSpeed * currentDirection;
         }
         else
-        {
+        {   
             velocity.x = Mathf.MoveTowards(velocity.x, 0, deceleration * Time.deltaTime);
+            //once the velocity has slowed to under maxspeed in either direction
             if(((currentDirection>0 && velocity.x<=maxSpeed)||(currentDirection<0 && velocity.x>=-maxSpeed))){
+                //now they can dash again
                 canDash = true;
+                //and the deceleration is back to normal
                 deceleration = tempDecel;
             }
         }
