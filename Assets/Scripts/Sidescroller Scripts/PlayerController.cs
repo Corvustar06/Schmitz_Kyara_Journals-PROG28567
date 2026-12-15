@@ -55,6 +55,8 @@ public class PlayerController : MonoBehaviour
     private float dashDecel;
     private float slideDecel;
     private Vector2 colliderSize;
+    private bool onLeftWall, onRightWall, leftWallJump, rightWallJump = false;
+    private Vector2 leftWallVelocity, rightWallVelocity;
 
     private FacingDirection facingDirection = FacingDirection.right;
 
@@ -76,12 +78,16 @@ public class PlayerController : MonoBehaviour
         jumpVelocity = 2 * apexHeight / apexTime;
         terminalVelocity = gravity;
 
+        leftWallVelocity = new Vector2(dashSpeed, 1.5f*jumpVelocity/2);
+        rightWallVelocity = new Vector2(-dashSpeed, 1.5f*jumpVelocity / 2);
+
         keyboard = Keyboard.current;
     }
 
     void Update()
     {
         CheckForGround();
+        CheckForWall();
 
         Vector2 playerInput = new ();
 
@@ -105,11 +111,16 @@ public class PlayerController : MonoBehaviour
         }
 
         //added a seperate if statement to check that the player is in the air, trying to jump, and has not yet double jumped
-        if (keyboard.spaceKey.wasPressedThisFrame && !hasDoubleJumped&&!isGrounded)
+        if (keyboard.spaceKey.wasPressedThisFrame && !hasDoubleJumped&&!isGrounded&&/**careful with this part*/(!onLeftWall&&!onRightWall)) //   <-------------  !!!!! REMINDER TO CHECK THIS !!!!!
         {
             isJumping = true;
             //Now they've successfully double jumped and can't do it again until they hit the ground
             hasDoubleJumped = true;
+        }
+
+        if(keyboard.spaceKey.wasPressedThisFrame&&(onLeftWall||onRightWall)&&!isGrounded){
+            leftWallJump = onLeftWall;
+            rightWallJump = onRightWall;
         }
 
         //if the player hits the button to dash and is able to dash
@@ -152,6 +163,23 @@ public class PlayerController : MonoBehaviour
             //set the velocity to boost them whichever way they're facing
             velocity.x = dashSpeed * currentDirection;
         }
+        else if((onLeftWall||onRightWall)&&(leftWallJump||rightWallJump)){
+			if (leftWallJump)
+			{
+				velocity = leftWallVelocity;
+				deceleration = dashDecel;
+                facingDirection = FacingDirection.right;
+				leftWallJump = false;
+			}
+
+			if (rightWallJump)
+			{
+				velocity = rightWallVelocity;
+				deceleration = dashDecel;
+                facingDirection = FacingDirection.left;
+				rightWallJump = false;
+			}
+		}
         else
         {   
             velocity.x = Mathf.MoveTowards(velocity.x, 0, deceleration * Time.deltaTime);
@@ -182,6 +210,7 @@ public class PlayerController : MonoBehaviour
             velocity.y = jumpVelocity;
             isJumping = false;
         }
+
         
         body2D.linearVelocity = velocity;
     }
@@ -198,6 +227,11 @@ public class PlayerController : MonoBehaviour
             hasDoubleJumped = false;
         }
     }
+
+    public void CheckForWall(){
+        onLeftWall = Physics2D.BoxCast(transform.position, collider.size, 0f, Vector2.left, .2f, groundCheckMask);
+        onRightWall=Physics2D.BoxCast(transform.position, collider.size, 0f, Vector2.right, .2f, groundCheckMask);
+	}
 
     public bool IsWalking()
     {
